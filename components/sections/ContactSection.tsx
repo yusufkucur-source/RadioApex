@@ -6,7 +6,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/mljeggng";
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/moeeazyv";
 
 export default function ContactSection() {
   const [state, setState] = useState<FormState>("idle");
