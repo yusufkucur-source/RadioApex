@@ -149,7 +149,9 @@ export async function GET(request: NextRequest) {
   }
 
   const baseUrl = (process.env.AZURACAST_BASE_URL || "https://radio.cast.click").replace(/\/$/, "");
-  const stationId = process.env.AZURACAST_STATION_ID || "3";
+  // The numeric station ID changed when the station was recreated. Use the
+  // stable shortcode so an old AZURACAST_STATION_ID cannot select another station.
+  const stationId = process.env.AZURACAST_STATION_SHORTCODE || "radioapex";
   const apiKey = process.env.AZURACAST_API_KEY;
 
   if (!apiKey) {
@@ -160,7 +162,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const url = `${baseUrl}/api/station/${stationId}/listeners`;
+    const url = `${baseUrl}/api/station/${encodeURIComponent(stationId)}/listeners`;
     const response = await fetch(url, {
       headers: {
         "X-API-Key": apiKey,
@@ -170,12 +172,20 @@ export async function GET(request: NextRequest) {
     });
 
     if (!response.ok) {
-      const errorText = await response.text().catch(() => "");
-      throw new Error(`AzuraCast API returned ${response.status}: ${errorText}`);
+      throw new Error(
+        response.status === 401 || response.status === 403
+          ? "AzuraCast dinleyici verisine erişim reddedildi. Sunucudaki API anahtarını ve istasyon yetkisini kontrol edin."
+          : response.status === 404
+            ? "AzuraCast istasyonu bulunamadı. Sunucudaki istasyon kısa adını kontrol edin."
+            : `AzuraCast dinleyici servisi hata döndürdü (HTTP ${response.status}).`
+      );
     }
 
     const rawListeners = (await response.json()) as AzuraCastListener[];
-    const list = Array.isArray(rawListeners) ? rawListeners : [];
+    if (!Array.isArray(rawListeners)) {
+      throw new Error("AzuraCast geçerli bir dinleyici listesi döndürmedi.");
+    }
+    const list = rawListeners;
 
     // Harita ve dinleyici işaretçileri
     const markers: ListenerMarker[] = [];

@@ -22,10 +22,11 @@ import type { ListenersApiResponse, ListenerMarker } from "@/app/api/admin/liste
 interface WorldMapVisualizerProps {
   data: ListenersApiResponse | null;
   loading: boolean;
+  error: string | null;
   onRefresh: () => void;
 }
 
-export function WorldMapVisualizer({ data, loading, onRefresh }: WorldMapVisualizerProps) {
+export function WorldMapVisualizer({ data, loading, error, onRefresh }: WorldMapVisualizerProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markersLayerRef = useRef<any>(null);
@@ -267,6 +268,16 @@ export function WorldMapVisualizer({ data, loading, onRefresh }: WorldMapVisuali
         </div>
       </div>
 
+      {error && (
+        <div role="alert" className="rounded-lg border border-amber-400/20 bg-amber-400/10 px-5 py-4 text-sm text-amber-100">
+          <p className="font-semibold">Canlı dinleyici verisi alınamadı</p>
+          <p className="mt-1">{error}</p>
+          <p className="mt-2 text-xs text-amber-100/70">
+            {data ? "Aşağıda son başarılı sorgunun verileri gösteriliyor." : "Harita ve dağılımlar henüz yüklenmedi; bu durum dinleyici sayısının sıfır olduğu anlamına gelmez."}
+          </p>
+        </div>
+      )}
+
       {/* Main Map Container */}
       <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#09090e] shadow-2xl">
         {/* Leaflet Map Canvas */}
@@ -336,7 +347,7 @@ export function WorldMapVisualizer({ data, loading, onRefresh }: WorldMapVisuali
           <div className="flex items-center gap-2 font-medium text-white/80">
             <span>Şu Anki Canlı Dinleyici:</span>
             <span className="rounded bg-apex-accent/20 px-2.5 py-0.5 font-bold text-apex-accent text-sm">
-              {data?.total || 0}
+              {error || !data ? "—" : data.total}
             </span>
           </div>
         </div>

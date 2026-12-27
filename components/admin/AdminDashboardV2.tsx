@@ -100,6 +100,7 @@ export default function AdminDashboardV2() {
   const [nowPlaying, setNowPlaying] = useState<NowPlayingData | null>(null);
   const [liveListeners, setLiveListeners] = useState<ListenersApiResponse | null>(null);
   const [liveListenersLoading, setLiveListenersLoading] = useState(false);
+  const [liveListenersError, setLiveListenersError] = useState<string | null>(null);
   const [editingDj, setEditingDj] = useState<string | null>(null);
   const [editingLineup, setEditingLineup] = useState<string | null>(null);
   const [djForm, setDjForm] = useState(emptyDj);
@@ -157,15 +158,19 @@ export default function AdminDashboardV2() {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store"
       });
-      if (response.ok) {
-        const payload = (await response.json()) as ListenersApiResponse;
-        setLiveListeners(payload);
-        if (typeof payload.total === "number") {
-          setNowPlaying({ listeners: payload.total });
-        }
+      let payload: ListenersApiResponse & { error?: string };
+      try {
+        payload = await response.json();
+      } catch {
+        throw new Error("Dinleyici servisi geçerli bir yanıt döndürmedi. Sunucudaki yayını kontrol edin.");
       }
+      if (!response.ok) {
+        throw new Error(payload.error || `Dinleyici verisi yüklenemedi (HTTP ${response.status}).`);
+      }
+      setLiveListeners(payload);
+      setLiveListenersError(null);
     } catch (err) {
-      console.error("Live listeners fetch error", err);
+      setLiveListenersError(err instanceof Error ? err.message : "Canlı dinleyici verisi yüklenemedi.");
     } finally {
       setLiveListenersLoading(false);
     }
@@ -349,6 +354,7 @@ export default function AdminDashboardV2() {
             analyticsLoading={analyticsLoading}
             liveListeners={liveListeners}
             liveListenersLoading={liveListenersLoading}
+            liveListenersError={liveListenersError}
             onReload={() => {
               void loadAnalytics();
               void loadNowPlaying();
@@ -374,6 +380,7 @@ function Overview({
   analyticsLoading,
   liveListeners,
   liveListenersLoading,
+  liveListenersError,
   onReload,
   djs,
   lineup
@@ -384,6 +391,7 @@ function Overview({
   analyticsLoading: boolean;
   liveListeners: ListenersApiResponse | null;
   liveListenersLoading: boolean;
+  liveListenersError: string | null;
   onReload: () => void;
   djs: number;
   lineup: number;
@@ -426,6 +434,7 @@ function Overview({
       <WorldMapVisualizer
         data={liveListeners}
         loading={liveListenersLoading}
+        error={liveListenersError}
         onRefresh={onReload}
       />
 <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]"><Panel className="p-5 sm:p-6"><div className="flex items-center justify-between"><div><h2 className="font-semibold">Son 7 gün kullanıcı aktivitesi</h2><p className="mt-1 text-sm text-white/45">Her gün için aktif kullanıcı sayısı, bugün dahil</p></div><Button variant="outline" size="sm" onClick={onReload} disabled={analyticsLoading} className="border-white/15 bg-transparent text-white hover:bg-white/10 hover:text-white">{analyticsLoading ? <Loader2 className="animate-spin" /> : "Yenile"}</Button></div>{analyticsError ? <div className="mt-6 rounded-md border border-amber-400/20 bg-amber-400/10 p-4 text-sm text-amber-100"><p className="font-medium">GA4 raporu henüz hazır değil</p><p className="mt-1 text-amber-100/70">{analyticsError} Kurulum için <code className="text-xs">GA4_ADMIN_SETUP.md</code> dosyasına bak.</p></div> : analytics?.timeline.length ? <ActivityLineChart data={analytics.timeline} /> : <p className="py-16 text-center text-sm text-white/40">Rapor yükleniyor…</p>}</Panel><Panel className="p-5 sm:p-6"><h2 className="font-semibold">Hızlı görünüm</h2><div className="mt-5 space-y-4"><div className="flex items-center justify-between border-b border-white/10 pb-4"><span className="text-sm text-white/55">Kayıtlı DJ</span><strong>{djs}</strong></div><div className="flex items-center justify-between border-b border-white/10 pb-4"><span className="text-sm text-white/55">Planlı program</span><strong>{lineup}</strong></div><div className="flex items-center justify-between"><span className="text-sm text-white/55">Rapor durumu</span><span className={clsx("rounded-full px-2 py-1 text-xs", analytics ? "bg-emerald-400/10 text-emerald-300" : "bg-white/10 text-white/50")}>{analytics ? "Bağlı" : "Kurulum gerekli"}</span></div></div></Panel></div>{analytics && <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-5"><Distribution title="Ülke dağılımı" subtitle="Aktif kullanıcı" data={analytics.countries} /><Distribution title="Cihazlar" subtitle="Aktif kullanıcı" data={analytics.devices} /><Distribution title="Trafik kaynağı" subtitle="Oturum" data={analytics.channels} /><Distribution title="En çok açılan sayfalar" subtitle="Görüntüleme" data={analytics.pages} /><Distribution title="En çok görüntülenen bölümler" subtitle="Görüntüleme" data={analytics.sections} /></div>}</div>
