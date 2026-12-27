@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { m } from "framer-motion";
+import Link from "next/link";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 type FormState = "idle" | "sending" | "success" | "error";
@@ -118,7 +119,16 @@ export default function ContactSection() {
           {state === "success" && "Message sent"}
           {state === "error" && "Error occurred, try again"}
         </m.button>
+        <p className="text-center text-xs leading-6 text-white/70">
+          Your message is processed through Formspree. See our{" "}
+          <Link href="/privacy" className="underline underline-offset-4">Privacy Policy</Link>.
+        </p>
       </m.form>
+
+      <nav aria-label="Legal" className="flex flex-wrap justify-center gap-6 text-sm text-white/70">
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-white">Privacy Policy</Link>
+        <Link href="/terms" className="underline underline-offset-4 hover:text-white">Terms of Use</Link>
+      </nav>
 
     </section>
   );

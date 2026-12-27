@@ -10,6 +10,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "daily",
       priority: 1.0
-    }
+    },
+    ...["privacy", "terms"].map((path) => ({
+      url: `${baseUrl}/${path}`,
+      changeFrequency: "yearly" as const,
+      priority: 0.3
+    }))
   ];
 }
