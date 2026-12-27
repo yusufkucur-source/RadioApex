@@ -212,14 +212,14 @@ export function WorldMapVisualizer({ data, loading, error, onRefresh }: WorldMap
               <span className="absolute h-2 w-2 rounded-full bg-emerald-500" />
             </span>
             <h2 className="text-lg font-semibold tracking-tight text-white">
-              Canlı Radyo Dinleyicileri (Gerçek Zamanlı Harita)
+              Benzersiz Dinleyiciler (Canlı Harita)
             </h2>
             <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
               AzuraCast Canlı
             </span>
           </div>
           <p className="mt-1 text-sm text-white/50">
-            Karanlık mod interaktif dünya haritası; şehirleri, sokakları, dinleme sürelerini ve oynatıcıları gösterir.
+            AzuraCast’in tekilleştirdiği dinleyici kayıtlarını gösterir. Bir dinleyicinin birden fazla aktif bağlantısı olabilir; konumlar yaklaşık olarak belirlenir.
           </p>
         </div>
 
@@ -330,7 +330,7 @@ export function WorldMapVisualizer({ data, loading, error, onRefresh }: WorldMap
           <span className="h-2 w-2 rounded-full bg-apex-accent" />
           <span className="font-semibold text-white">Canlı Dünya Haritası</span>
           <span className="text-white/40">|</span>
-          <span className="text-emerald-400 font-medium">%{100} Canlı Takip</span>
+          <span className="text-emerald-400 font-medium">Benzersiz Dinleyiciler</span>
         </div>
 
         {/* Map Footer Bar */}
@@ -338,14 +338,14 @@ export function WorldMapVisualizer({ data, loading, error, onRefresh }: WorldMap
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-apex-accent shadow-[0_0_8px_#ff6b2c]" />
-              <span className="text-white/80">Yanıp sönen nokta = Canlı dinleyici</span>
+              <span className="text-white/80">Yanıp sönen nokta = Benzersiz dinleyici</span>
             </span>
             <span className="hidden sm:inline-block text-white/20">•</span>
             <span className="hidden sm:inline-block">Noktaya tıklayarak detayları görebilirsiniz</span>
           </div>
 
           <div className="flex items-center gap-2 font-medium text-white/80">
-            <span>Şu Anki Canlı Dinleyici:</span>
+            <span>Benzersiz Dinleyici:</span>
             <span className="rounded bg-apex-accent/20 px-2.5 py-0.5 font-bold text-apex-accent text-sm">
               {error || !data ? "—" : data.total}
             </span>
@@ -464,7 +464,7 @@ export function WorldMapVisualizer({ data, loading, error, onRefresh }: WorldMap
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-white flex items-center gap-2">
                 <Volume2 className="h-4 w-4 text-apex-accent" />
-                Yayın Kalitesi Dağılımı
+                Benzersiz Dinleyici / Yayın Kalitesi
               </h3>
             </div>
 
@@ -476,7 +476,7 @@ export function WorldMapVisualizer({ data, loading, error, onRefresh }: WorldMap
                     className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-sm"
                   >
                     <span className="font-medium text-white/80">{m.name}</span>
-                    <span className="font-semibold text-apex-accent">{m.count} dinleyici</span>
+                    <span className="font-semibold text-apex-accent">{m.count} benzersiz dinleyici</span>
                   </div>
                 ))
               ) : (
@@ -489,7 +489,7 @@ export function WorldMapVisualizer({ data, loading, error, onRefresh }: WorldMap
           <div className="rounded-xl border border-white/10 bg-white/[0.035] p-5">
             <h3 className="font-semibold text-white flex items-center gap-2">
               <Flame className="h-4 w-4 text-amber-400" />
-              Canlı Dinleyici Akışı
+              Benzersiz Dinleyici Listesi
             </h3>
 
             <div className="mt-3 max-h-48 space-y-2 overflow-y-auto pr-1">

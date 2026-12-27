@@ -397,7 +397,7 @@ function Overview({
   lineup: number;
 }) {
   const metrics = [
-    { label: "Şu an dinleyen", value: nowPlaying?.listeners, icon: Headphones, period: "Canlı: AzuraCast", description: "Site, mobil app ve aynı stream'i kullanan platformlardaki toplam canlı dinleyici." },
+    { label: "Aktif bağlantı", value: nowPlaying?.listeners, icon: Headphones, period: "Canlı: AzuraCast", description: "Site, mobil uygulama ve diğer oynatıcılardaki toplam yayın bağlantısı. Aynı dinleyicinin birden fazla bağlantısı olabilir." },
     { label: "Şu an sitede", value: analytics?.realtimeActiveUsers, icon: Radio, period: "Canlı: son 30 dk", description: "GA4 realtime verisi. Yaklaşık olarak şu anda sitede aktif olan kişi sayısı." },
     { label: "Son 7 gün aktif", value: analytics?.activeUsers, icon: Users, period: "Dönem: son 7 gün", description: "Bugün dahil son 7 günde siteye giren benzersiz kullanıcı sayısı." },
     { label: "Yeni kullanıcı", value: analytics?.newUsers, icon: Plus, period: "Dönem: son 7 gün", description: "Bugün dahil son 7 günde siteyi ilk kez ziyaret eden kullanıcılar." },
@@ -423,7 +423,7 @@ function Overview({
               <Icon className="shrink-0 text-apex-accent" size={18} />
             </div>
             <p className="mt-4 text-3xl font-semibold">
-              {analyticsLoading && label !== "Şu an dinleyen" ? "—" : value === undefined ? "—" : formatNumber(value)}
+              {analyticsLoading && label !== "Aktif bağlantı" ? "—" : value === undefined ? "—" : formatNumber(value)}
             </p>
             <p className="mt-3 min-h-14 text-xs leading-5 text-white/42">{description}</p>
           </Panel>
